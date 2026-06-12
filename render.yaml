@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: globe
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python server.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.11.9"
+      - key: SERPER_API_KEY
+        sync: false   # set this secret in the Render dashboard, not in the repo

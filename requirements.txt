@@ -1,0 +1,1 @@
+# Globe backend uses only the Python standard library — no third-party packages needed.

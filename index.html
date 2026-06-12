@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Globe — find the right creators for any goal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#0b0b0c; --bg-soft:#0f0f11; --panel:#141416;
+    --ink:#ECEAE3; --muted:#8c8c95; --faint:#5e5e67;
+    --line:rgba(255,255,255,.08); --line-2:rgba(255,255,255,.14);
+    --gold:#C8A45C; --gold-soft:#E3C78C; --gold-line:rgba(200,164,92,.38);
+    --good:#7FB6A0; --ok:#C8A45C; --low:#55555e;
+    --radius:14px;
+    --serif:'Fraunces',Georgia,'Times New Roman',serif;
+    --sans:'Inter',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+  body{
+    margin:0; font-family:var(--sans); background:var(--bg); color:var(--ink);
+    font-size:15px; line-height:1.6; min-height:100vh;
+    background-image:radial-gradient(1000px 520px at 88% -12%, rgba(200,164,92,.05), transparent 62%);
+  }
+  ::selection{background:rgba(200,164,92,.25)}
+  a{color:inherit}
+  .wrap{max-width:940px;margin:0 auto;padding:44px 28px 100px}
+
+  header.top{display:flex;align-items:center;gap:15px;padding-bottom:24px;border-bottom:1px solid var(--line);margin-bottom:40px}
+  .mark{display:grid;place-items:center;width:34px;height:34px;flex:0 0 auto}
+  .brand{display:flex;flex-direction:column}
+  .brand .name{font-family:var(--serif);font-weight:600;font-size:22px;letter-spacing:.34em;text-transform:uppercase;color:var(--ink);line-height:1}
+  .brand .tagline{margin-top:8px;font-size:12px;color:var(--muted);letter-spacing:.02em}
+
+  .hero{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:30px}
+  .hero label{display:block;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:11px;font-weight:500}
+  .hero label .hint{display:block;margin-top:6px;text-transform:none;letter-spacing:.01em;font-size:12px;color:var(--faint);font-weight:400}
+  textarea#goal,textarea#handles{width:100%;resize:vertical;font-family:var(--sans);color:var(--ink);background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;outline:none;transition:border-color .2s}
+  textarea#goal{min-height:92px;padding:16px 18px;font-size:16px;line-height:1.5}
+  textarea#handles{min-height:56px;padding:13px 16px;font-size:14px}
+  textarea#goal::placeholder,textarea#handles::placeholder{color:var(--faint)}
+  textarea#goal:focus,textarea#handles:focus{border-color:var(--gold-line)}
+  #handlesWrap{margin-top:22px}
+
+  .examples{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 2px;align-items:center}
+  .examples .try{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-right:3px}
+  .chip{font-size:13px;color:var(--muted);background:transparent;border:1px solid var(--line);padding:7px 14px;border-radius:999px;cursor:pointer;transition:.18s}
+  .chip:hover{color:var(--ink);border-color:var(--gold-line)}
+
+  .controls{display:flex;flex-wrap:wrap;gap:26px;align-items:flex-end;margin-top:26px}
+  .ctrl{display:flex;flex-direction:column;gap:9px}
+  .ctrl small{color:var(--muted);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase}
+  .ctrl input[type=range]{width:160px;accent-color:var(--gold);cursor:pointer}
+  .ctrl .val{font-size:13px;color:var(--ink)}
+  .go{margin-left:auto;border:0;cursor:pointer;color:#0c0c0d;font-family:var(--sans);font-weight:600;font-size:13.5px;letter-spacing:.05em;padding:14px 30px;border-radius:10px;background:linear-gradient(180deg,var(--gold-soft),var(--gold));transition:.18s}
+  .go:hover{filter:brightness(1.06);transform:translateY(-1px)}
+
+  .criteria{display:none;margin:30px 2px 8px}
+  .criteria .ctitle{font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--faint);margin-bottom:13px}
+  .tags{display:flex;flex-wrap:wrap;gap:9px}
+  .tag{font-size:12.5px;padding:7px 13px;border-radius:8px;border:1px solid var(--line);background:var(--panel);display:flex;align-items:center;gap:8px}
+  .tag .k{color:var(--faint);font-size:10px;letter-spacing:.1em;text-transform:uppercase}
+  .tag b{color:var(--ink);font-weight:500}
+
+  #banner:empty{display:none}
+  .banner{border:1px solid var(--line);border-left:2px solid var(--bnd,var(--gold));border-radius:10px;padding:13px 16px;background:var(--panel)}
+  .banner .row{display:flex;align-items:center;gap:9px}
+  .banner .dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto}
+  .banner .label{font-size:12.5px;letter-spacing:.03em;color:var(--ink);font-weight:500}
+  .banner .notes{margin-top:8px;color:var(--muted);font-size:12px;line-height:1.65}
+
+  .resulthead{display:flex;align-items:baseline;justify-content:space-between;margin:34px 2px 18px}
+  .resulthead h2{font-family:var(--serif);font-weight:500;font-size:21px;margin:0}
+  .resulthead span{color:var(--muted);font-size:12px;letter-spacing:.03em}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:15px;transition:.2s}
+  .card:hover{border-color:var(--gold-line);transform:translateY(-2px)}
+  .cardtop{display:flex;gap:14px;align-items:center}
+  .avatar{width:52px;height:52px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;font-family:var(--serif);color:var(--gold-soft);font-weight:600;font-size:18px;border:1px solid var(--gold-line)}
+  .who{flex:1;min-width:0}
+  .who .name{font-family:var(--serif);font-weight:500;font-size:17px;line-height:1.2;color:var(--ink)}
+  .who .handle{display:inline-block;margin-top:2px;color:var(--muted);font-size:12.5px;transition:color .15s}
+  .who .handle:hover{color:var(--gold)}
+  .who .cat{display:inline-block;margin-top:8px;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border:1px solid var(--line);padding:3px 9px;border-radius:6px}
+
+  .score-ring{width:54px;height:54px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:conic-gradient(var(--rc) calc(var(--pct)*1%), rgba(255,255,255,.07) 0)}
+  .score-ring .inner{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center;font-weight:600;font-size:15px;color:var(--ink)}
+
+  .stats{display:flex;gap:22px;flex-wrap:wrap;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:13px 0}
+  .stat b{display:block;font-size:15px;font-weight:600;color:var(--ink)}
+  .stat span{color:var(--faint);font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+
+  .bio{font-size:13px;color:var(--muted);line-height:1.6}
+  .reasons{display:flex;flex-direction:column;gap:7px}
+  .reason{font-size:12.5px;color:#c9c7c0;display:flex;gap:9px;align-items:flex-start;line-height:1.5}
+  .reason .dot{color:var(--gold);flex:0 0 auto}
+  .empty{grid-column:1/-1;text-align:center;color:var(--muted);padding:52px 18px;border:1px dashed var(--line);border-radius:var(--radius);line-height:1.7}
+
+  footer.note{margin-top:44px;border-top:1px solid var(--line);padding-top:20px;color:var(--faint);font-size:12px;line-height:1.7}
+  footer.note b{color:var(--muted);font-weight:600}
+  footer.note code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--bg-soft);border:1px solid var(--line);padding:1px 6px;border-radius:5px;color:var(--gold-soft);font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <span class="mark">
+      <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#C8A45C" stroke-width="1.1" stroke-linecap="round">
+        <circle cx="12" cy="12" r="9.2"/>
+        <ellipse cx="12" cy="12" rx="4.2" ry="9.2"/>
+        <path d="M2.9 12h18.2"/>
+        <path d="M4.7 6.5c2 1.2 4.6 1.9 7.3 1.9s5.3-.7 7.3-1.9"/>
+        <path d="M4.7 17.5c2-1.2 4.6-1.9 7.3-1.9s5.3.7 7.3 1.9"/>
+      </svg>
+    </span>
+    <span class="brand">
+      <span class="name">Globe</span>
+      <span class="tagline">Find the right creators for any goal</span>
+    </span>
+  </header>
+
+  <section class="hero">
+    <label for="goal">What are you trying to achieve?</label>
+    <textarea id="goal" placeholder="e.g. A premium skincare label seeking credible dermatology and clean-beauty voices for women in the US."></textarea>
+
+    <div class="examples" id="examples"></div>
+
+    <div id="handlesWrap">
+      <label for="handles">Candidate handles<span class="hint">Optional — leave blank to auto-discover from your goal, or paste Instagram handles for exact stats.</span></label>
+      <textarea id="handles" placeholder="@mba.unlocked, @ai.with.arjun, @careerwithkabir"></textarea>
+    </div>
+
+    <div class="controls">
+      <div class="ctrl">
+        <small>Min followers</small>
+        <input type="range" id="minF" min="0" max="300000" step="5000" value="0" />
+        <span class="val" id="minFv">Any</span>
+      </div>
+      <div class="ctrl">
+        <small>Min engagement rate</small>
+        <input type="range" id="minE" min="0" max="8" step="0.5" value="0" />
+        <span class="val" id="minEv">Any</span>
+      </div>
+      <button class="go" id="go">Find creators</button>
+    </div>
+  </section>
+
+  <section class="criteria" id="criteria">
+    <div class="ctitle">Interpreted from your goal</div>
+    <div class="tags" id="tags"></div>
+  </section>
+
+  <div id="banner" style="margin:0 2px 16px"></div>
+
+  <div class="resulthead" id="resulthead" style="display:none">
+    <h2>Top matches</h2>
+    <span id="resultcount"></span>
+  </div>
+
+  <div class="grid" id="results"></div>
+
+  <footer class="note">
+    <p><b>How it works.</b> You describe a goal → it's parsed into criteria → candidate creators are
+    <b>discovered by topic via web search</b> (Serper, filtered to Instagram profiles) and ranked by fit.
+    The banner above shows the mode: <b>demo data</b> when no keys are set, <b>approximate</b> follower counts in
+    discovery mode, or <b>exact</b> followers + engagement once an Instagram token is added.
+    Next upgrade: swap the keyword goal-parser for a <b>Claude API</b> call for richer natural-language understanding.</p>
+  </footer>
+
+</div>
+
+<script>
+/* ============================================================
+   DATA LAYER  (mock — used as offline / no-key fallback)
+   ============================================================ */
+const MOCK_CREATORS = [
+  { handle:"veganmuscleria", name:"Ria Kapoor", category:"Vegan Fitness", location:"London, UK",
+    audience:"women", followers:67000, avg_likes:3900, avg_comments:210, engagement:6.1,
+    bio:"Plant-based gains 🌱💪 Vegan protein recipes & home workouts for busy women.",
+    hashtags:["veganfitness","plantbasedprotein","womensfitness","veganrecipes","fitfam"] },
+
+  { handle:"plantpoweredkate", name:"Kate Müller", category:"Vegan Food", location:"Berlin, DE",
+    audience:"women", followers:121000, avg_likes:5400, avg_comments:280, engagement:4.7,
+    bio:"Easy vegan recipes 🥑 Plant-based meals that actually taste good.",
+    hashtags:["veganrecipes","plantbased","veganfood","healthyeating","vegan"] },
+
+  { handle:"strongher.daily", name:"Priya Nair", category:"Women's Fitness", location:"Mumbai, IN",
+    audience:"women", followers:156000, avg_likes:6100, avg_comments:330, engagement:4.1,
+    bio:"Strength training for women 🏋️‍♀️ Form tips, programs & no-BS nutrition.",
+    hashtags:["womensfitness","strengthtraining","gymgirl","fitfam","workout"] },
+
+  { handle:"ironwillfit", name:"Maya Chen", category:"Fitness", location:"Los Angeles, US",
+    audience:"mixed", followers:84000, avg_likes:4100, avg_comments:240, engagement:5.2,
+    bio:"Coach. Lifter. Protein addict 💪 Daily workouts & supplement reviews.",
+    hashtags:["fitness","gym","workout","fitfam","strengthtraining"] },
+
+  { handle:"homefitwithsam", name:"Sam Rivera", category:"Home Fitness", location:"Austin, US",
+    audience:"mixed", followers:32000, avg_likes:2100, avg_comments:180, engagement:7.1,
+    bio:"No gym? No problem. 🏠 Bodyweight & dumbbell workouts you can do anywhere.",
+    hashtags:["homeworkout","bodyweight","fitness","fitathome","workout"] },
+
+  { handle:"cleanbeautybells", name:"Bella Ortiz", category:"Clean Beauty", location:"Miami, US",
+    audience:"women", followers:45000, avg_likes:2900, avg_comments:200, engagement:6.8,
+    bio:"Cruelty-free & vegan beauty 🐰 Honest reviews of clean skincare.",
+    hashtags:["cleanbeauty","veganbeauty","crueltyfree","skincare","makeup"] },
+
+  { handle:"glowwithzoe", name:"Zoe Adams", category:"Beauty & Skincare", location:"New York, US",
+    audience:"women", followers:240000, avg_likes:7400, avg_comments:360, engagement:3.2,
+    bio:"Skincare obsessed ✨ Routines, GRWM, and the products worth your money.",
+    hashtags:["skincare","makeup","beauty","grwm","skintok"] },
+
+  { handle:"thriftedchic", name:"Emma Wells", category:"Sustainable Fashion", location:"Manchester, UK",
+    audience:"women", followers:73000, avg_likes:3650, avg_comments:230, engagement:5.0,
+    bio:"Slow fashion 🌍 Thrift hauls & sustainable style on a budget.",
+    hashtags:["sustainablefashion","thrifted","slowfashion","ootd","fashion"] },
+
+  { handle:"themoneymentor", name:"Aisha Khan", category:"Personal Finance", location:"Chicago, US",
+    audience:"mixed", followers:92000, avg_likes:4000, avg_comments:300, engagement:4.4,
+    bio:"Money made simple 💸 Budgeting, investing & side hustles for beginners.",
+    hashtags:["personalfinance","investing","moneytips","budgeting","financialfreedom"] },
+
+  { handle:"codewithlena", name:"Lena Park", category:"Tech & Coding", location:"Seattle, US",
+    audience:"mixed", followers:58000, avg_likes:3200, avg_comments:260, engagement:5.5,
+    bio:"Software engineer 👩‍💻 Coding tips, career advice & dev tools I love.",
+    hashtags:["coding","programming","techtips","developer","softwareengineer"] },
+
+  { handle:"gadgetguynate", name:"Nate Brooks", category:"Tech Reviews", location:"San Jose, US",
+    audience:"mixed", followers:310000, avg_likes:8200, avg_comments:410, engagement:2.4,
+    bio:"Unboxing the future 📱 Honest gadget & phone reviews every week.",
+    hashtags:["tech","gadgets","techreview","smartphone","unboxing"] },
+
+  { handle:"wanderwithleo", name:"Leo Santos", category:"Travel", location:"Rio de Janeiro, BR",
+    audience:"mixed", followers:198000, avg_likes:7100, avg_comments:340, engagement:3.0,
+    bio:"Chasing sunsets 🌅 Budget travel guides & hidden gems worldwide.",
+    hashtags:["travel","wanderlust","travelgram","backpacking","traveltips"] },
+
+  { handle:"mamaknowsbest", name:"Sara Lopez", category:"Parenting", location:"Denver, US",
+    audience:"women", followers:64000, avg_likes:3500, avg_comments:290, engagement:6.2,
+    bio:"Mom of 3 👶 Real parenting, mealtime hacks & products we actually use.",
+    hashtags:["momlife","parenting","motherhood","momhacks","toddlermom"] },
+
+  { handle:"pixelqueengg", name:"Mia Tan", category:"Gaming", location:"Singapore, SG",
+    audience:"mixed", followers:142000, avg_likes:6000, avg_comments:520, engagement:4.7,
+    bio:"Variety streamer 🎮 Cozy games, FPS & honest game reviews.",
+    hashtags:["gaming","gamer","twitch","gamingsetup","gamereview"] },
+
+  { handle:"bitesbyben", name:"Ben Carter", category:"Food & Recipes", location:"Portland, US",
+    audience:"mixed", followers:88000, avg_likes:3900, avg_comments:250, engagement:4.0,
+    bio:"Home cook 🍳 Quick weeknight recipes & restaurant copycats.",
+    hashtags:["food","recipes","foodie","cooking","homecooking"] },
+
+  { handle:"mba.unlocked", name:"Neha Sharma", category:"MBA & Careers", location:"Delhi, IN",
+    audience:"mixed", followers:128000, avg_likes:5600, avg_comments:640, engagement:4.9,
+    bio:"MBA prep & career strategy 🎓 GMAT tips, B-school admits & honest, no-sponsor advice.",
+    hashtags:["mba","gmat","careeradvice","bschool","mbaprep"] },
+
+  { handle:"ai.with.arjun", name:"Arjun Mehta", category:"AI & Tech", location:"Bangalore, IN",
+    audience:"mixed", followers:96000, avg_likes:4200, avg_comments:380, engagement:4.8,
+    bio:"AI explained simply 🤖 Machine learning, ChatGPT & the future of work for students & pros.",
+    hashtags:["ai","artificialintelligence","machinelearning","techcareers","futureofwork"] },
+
+  { handle:"careerwithkabir", name:"Kabir Singh", category:"Career & College", location:"Bangalore, IN",
+    audience:"mixed", followers:84000, avg_likes:4300, avg_comments:470, engagement:5.7,
+    bio:"Cracking tech careers 💼 College picks, placements & resumes. Credible, honest, no fluff.",
+    hashtags:["careeradvice","techcareers","collegeadmissions","jobs","mentorship"] },
+
+  { handle:"financeforfreshers", name:"Ananya Rao", category:"Finance & Career", location:"Mumbai, IN",
+    audience:"mixed", followers:61000, avg_likes:3500, avg_comments:300, engagement:6.0,
+    bio:"Money & career for young India 💸 First jobs, salary negotiation & investing basics.",
+    hashtags:["personalfinance","careeradvice","investing","salarytips","youngprofessionals"] }
+];
+
+/* ============================================================
+   GOAL PARSER  (heuristic)
+   ============================================================ */
+const STOP = new Set("a an the i im i'm we our us my me for to of in on with and or who are is be that this you your want need looking find ideally into about as at it its".split(" "));
+
+const NICHES = {
+  "Vegan / Plant-based":["vegan","plant","plant-based","plantbased","cruelty-free"],
+  "Fitness":["fitness","fit","gym","workout","exercise","strength","training","muscle","protein","supplement","supplements","wellness","health"],
+  "Food":["food","recipe","recipes","cooking","cook","meal","meals","foodie","nutrition"],
+  "Beauty":["beauty","skincare","makeup","cosmetic","cosmetics","glow","skin"],
+  "Fashion":["fashion","clothing","style","outfit","apparel","wardrobe","clothes"],
+  "Finance":["finance","money","invest","investing","budget","budgeting","crypto","financial"],
+  "Tech / AI":["tech","technology","gadget","gadgets","software","coding","app","developer","phone","ai","artificial","artificialintelligence","machinelearning","chatgpt","genai"],
+  "Career & Education":["career","careers","mba","gmat","college","colleges","university","education","placement","placements","resume","mentorship","admissions","bschool","internship","jobs"],
+  "Travel":["travel","trip","tourism","backpacking","wanderlust","vacation"],
+  "Parenting":["parenting","mom","mum","baby","kids","toddler","motherhood","family"],
+  "Gaming":["gaming","game","games","gamer","esports","stream","streaming","twitch"]
+};
+
+const TIERS = [
+  { label:"Nano (1K–10K)", test:/\bnano\b/, min:1000, max:10000 },
+  { label:"Micro (10K–100K)", test:/\bmicro\b|\bsmall\b/, min:10000, max:100000 },
+  { label:"Mid-tier (100K–500K)", test:/\bmid[- ]?tier\b|\bmedium\b/, min:100000, max:500000 },
+  { label:"Macro (500K+)", test:/\bmacro\b|\bbig\b|\blarge\b|\bhuge\b/, min:500000, max:Infinity }
+];
+
+function parseGoal(goal){
+  const text = goal.toLowerCase();
+  const words = text.replace(/[^a-z0-9\s-]/g," ").split(/\s+/).filter(w=>w && !STOP.has(w));
+
+  const niches = [];
+  const concepts = new Set();
+  const hasKw = k => k.length<=3 ? new RegExp("\\b"+k.replace(/[-/\\^$*+?.()|[\]{}]/g,"\\$&")+"\\b").test(text) : text.includes(k);
+  for(const [niche, kws] of Object.entries(NICHES)){
+    if(kws.some(hasKw)){ niches.push(niche); kws.forEach(k=>concepts.add(k)); }
+  }
+  words.forEach(w=>{ if(w.length>2) concepts.add(w); });
+
+  let audience = null;
+  if(/\b(women|woman|female|girls?|moms?|mums?|ladies)\b/.test(text)) audience="women";
+  else if(/\b(men|man|male|guys?|dads?)\b/.test(text)) audience="men";
+
+  let age = null;
+  const ageM = text.match(/(\d{2})\s*[-–to]+\s*(\d{2})/);
+  if(ageM) age = ageM[1]+"–"+ageM[2];
+
+  const REGIONS = {
+    IN:{label:"India", kw:["india","indian","mumbai","delhi","bangalore","bengaluru","hyderabad","pune","chennai","kolkata","gurgaon","noida"]},
+    UK:{label:"UK", kw:["uk","united kingdom","britain","british","england","london","manchester"]},
+    US:{label:"USA", kw:["usa","united states","america","american","new york","nyc","los angeles","miami","austin","seattle","chicago","denver","portland","san jose","san francisco"]},
+    DE:{label:"Germany", kw:["germany","german","berlin","munich"]},
+    BR:{label:"Brazil", kw:["brazil","brazilian","rio de janeiro","sao paulo"]},
+    SG:{label:"Singapore", kw:["singapore"]},
+    CA:{label:"Canada", kw:["canada","toronto","vancouver"]},
+    AU:{label:"Australia", kw:["australia","sydney","melbourne"]}
+  };
+  let region = null;
+  for(const [code,info] of Object.entries(REGIONS)){
+    if(info.kw.some(k=> new RegExp("\\b"+k.replace(/\s+/g,"\\s+")+"\\b","i").test(text))){
+      region = { code, label:info.label }; break;
+    }
+  }
+
+  let tier = null;
+  for(const t of TIERS){ if(t.test.test(text)){ tier=t; break; } }
+  const numM = text.match(/(\d+)\s*k\s*[-–to]+\s*(\d+)\s*k/);
+  if(numM){ tier = { label:`${numM[1]}K–${numM[2]}K`, min:+numM[1]*1000, max:+numM[2]*1000 }; }
+
+  const wantsEngagement = /\b(high engagement|engaged|engagement|authentic|loyal)\b/.test(text);
+
+  return { niches, concepts:[...concepts], audience, age, region, tier, wantsEngagement };
+}
+
+/* ============================================================
+   RANKING / SCORING
+   ============================================================ */
+function fmt(n){
+  if(n>=1000000) return (n/1000000).toFixed(1).replace(/\.0$/,"")+"M";
+  if(n>=1000) return (n/1000).toFixed(n>=10000?0:1).replace(/\.0$/,"")+"K";
+  return ""+n;
+}
+function countryOf(c){ return (c.location.split(",").pop()||"").trim().toUpperCase(); }
+
+function scoreCreator(c, crit){
+  let score=0; const reasons=[];
+  const hay = (c.category+" "+c.bio+" "+c.hashtags.join(" ")).toLowerCase();
+
+  let hits=0, matched=[];
+  for(const concept of crit.concepts){
+    if(concept.length<3) continue;
+    if(hay.includes(concept)){ hits++; if(matched.length<4 && !matched.includes(concept)) matched.push(concept); }
+  }
+  const topicScore = Math.min(45, hits*9);
+  score += topicScore;
+  if(topicScore>=27) reasons.push(`Strong topic fit — content matches "${matched.join('", "')}"`);
+  else if(topicScore>0) reasons.push(`Some topic overlap on "${matched.join('", "')}"`);
+
+  let eScore;
+  if(c.engagement>=6) { eScore=22; reasons.push(`Excellent ${c.engagement}% engagement rate (very loyal audience)`); }
+  else if(c.engagement>=4){ eScore=16; reasons.push(`Healthy ${c.engagement}% engagement rate`); }
+  else if(c.engagement>=2.5){ eScore=9; }
+  else { eScore=3; }
+  if(crit.wantsEngagement && c.engagement>=5) eScore = Math.min(24, eScore+4);
+  score += eScore;
+
+  if(crit.audience){
+    if(c.audience===crit.audience){ score+=18; reasons.push(`Audience matches your target (${crit.audience})`); }
+    else if(c.audience==="mixed"){ score+=9; }
+  } else { score+=9; }
+
+  if(crit.tier){
+    if(c.followers>=crit.tier.min && c.followers<=crit.tier.max){
+      score+=15; reasons.push(`Fits your size target (${fmt(c.followers)} followers · ${crit.tier.label})`);
+    } else {
+      const dist = c.followers<crit.tier.min ? crit.tier.min-c.followers : c.followers-crit.tier.max;
+      score += Math.max(0, 8 - dist/40000);
+    }
+  } else { score+=8; }
+
+  if(crit.region && countryOf(c)===crit.region.code){
+    score+=6; reasons.push(`Based in your target region — ${c.location}`);
+  }
+
+  return { score: Math.round(Math.min(100, score)), reasons };
+}
+
+/* ============================================================
+   RENDER
+   ============================================================ */
+const palette=[["#1c1c20","#26262b"],["#241f1a","#2f2820"],["#1a2024","#232c30"],
+  ["#201c24","#2b2530"],["#231f1c","#2e2823"],["#1b1e22","#262a30"]];
+function avatarColor(name){ let h=0; for(const ch of name) h=(h*31+ch.charCodeAt(0))%palette.length; return palette[h]; }
+function initials(name){ return name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase(); }
+function ringColor(s){ return s>=75?"var(--good)":s>=50?"var(--ok)":"var(--low)"; }
+
+function renderCriteria(crit){
+  const box=document.getElementById("criteria"), tags=document.getElementById("tags");
+  const items=[];
+  if(crit.niches.length) items.push(["Niche", crit.niches.join(" + ")]);
+  if(crit.audience) items.push(["Audience", crit.audience]);
+  if(crit.age) items.push(["Age", crit.age]);
+  if(crit.tier) items.push(["Size", crit.tier.label]);
+  if(crit.region) items.push(["Region", crit.region.label]);
+  if(crit.wantsEngagement) items.push(["Priority", "high engagement"]);
+  items.push(["Platform","Instagram"]);
+  tags.innerHTML = items.map(([k,v])=>`<span class="tag"><span class="k">${k}</span><b>${v}</b></span>`).join("");
+  box.style.display="block";
+}
+
+// Primary path: ask the backend (real discovery + Instagram data when keys exist).
+// Falls back to the built-in demo dataset if the server isn't reachable (e.g. file://).
+async function search(){
+  const goal=document.getElementById("goal").value.trim();
+  if(!goal){ document.getElementById("goal").focus(); return; }
+  const minF=+document.getElementById("minF").value;
+  const minE=+document.getElementById("minE").value;
+  const handles=document.getElementById("handles").value.split(/[\n,]+/).map(s=>s.trim()).filter(Boolean);
+
+  setBanner("loading", []);
+  try{
+    const r=await fetch("/api/search",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({goal, handles, minFollowers:minF, minEngagement:minE})});
+    if(!r.ok) throw new Error("bad status "+r.status);
+    const d=await r.json();
+    renderCriteria(d.criteria);
+    setBanner(d.source, d.notes||[]);
+    drawCards(d.creators, d.criteria);
+  }catch(err){
+    renderLocal(goal, minF, minE);
+    setBanner("offline", ["Backend not reachable — showing built-in demo data. Start the Python server (python server.py) for live results."]);
+  }
+}
+
+function renderLocal(goal, minF, minE){
+  const crit=parseGoal(goal);
+  renderCriteria(crit);
+  const ranked=MOCK_CREATORS.map(c=>({...c, ...scoreCreator(c,crit)}))
+    .filter(c=> c.followers>=minF && c.engagement>=minE)
+    .filter(c=> !crit.region || countryOf(c)===crit.region.code)
+    .sort((a,b)=> b.score-a.score)
+    .filter(c=> c.score>=35);
+  drawCards(ranked, crit);
+}
+
+function setBanner(source, notes){
+  const S={
+    instagram:["var(--good)","Live Instagram data"],
+    "google":["var(--gold)","Discovered via web search · approximate follower counts"],
+    "google+instagram":["var(--good)","Discovered via search, verified on Instagram"],
+    mock:["var(--gold)","Demo data · add a search key to discover real creators"],
+    offline:["var(--faint)","Offline · built-in demo data"],
+    loading:["var(--muted)","Searching…"]
+  };
+  const [c,label]=S[source]||S.mock;
+  const notesHtml=(notes&&notes.length)
+    ? `<div class="notes">${notes.map(n=>"— "+n).join("<br>")}</div>` : "";
+  document.getElementById("banner").innerHTML=
+    `<div class="banner" style="--bnd:${c}">
+       <div class="row"><span class="dot" style="background:${c}"></span><span class="label">${label}</span></div>
+       ${notesHtml}
+     </div>`;
+}
+
+function drawCards(list, crit){
+  const head=document.getElementById("resulthead");
+  const count=document.getElementById("resultcount");
+  const grid=document.getElementById("results");
+  head.style.display="flex";
+  if(!list||!list.length){
+    count.textContent="";
+    const where = crit&&crit.region ? ` in ${crit.region.label}` : "";
+    grid.innerHTML=`<div class="empty">No matching creators${where}.<br>For exact stats, paste candidate handles above. For the demo, try a goal like “vegan fitness creators for women”.</div>`;
+    return;
+  }
+  count.textContent = `${list.length} creator${list.length>1?"s":""} ranked by fit`;
+  grid.innerHTML = list.map(c=>{
+    const [c1,c2]=avatarColor(c.name);
+    const cat = c.category ? `<span class="cat">${c.category}</span>` : "";
+    const link = c.permalink || `https://instagram.com/${c.handle}`;
+    const statTiles = [];
+    if(c.followers) statTiles.push(["followers", fmt(c.followers)]);
+    if(c.engagement) statTiles.push(["engagement", c.engagement+"%"]);
+    if(c.avg_likes) statTiles.push(["avg likes", fmt(c.avg_likes)]);
+    const basedIn = (c.location && c.location.split(",")[0]) ? c.location.split(",")[0] : "";
+    if(basedIn) statTiles.push(["based in", basedIn]);
+    const statsHtml = statTiles.length
+      ? `<div class="stats">${statTiles.map(([k,v])=>`<div class="stat"><b>${v}</b><span>${k}</span></div>`).join("")}</div>`
+      : "";
+    return `
+    <div class="card">
+      <div class="cardtop">
+        <div class="avatar" style="background:linear-gradient(135deg,${c1},${c2})">${initials(c.name)}</div>
+        <div class="who">
+          <div class="name">${c.name}</div>
+          <a class="handle" href="${link}" target="_blank" rel="noopener">@${c.handle}</a>
+          ${cat}
+        </div>
+        <div class="score-ring" style="--pct:${c.score};--rc:${ringColor(c.score)}">
+          <div class="inner">${c.score}</div>
+        </div>
+      </div>
+      ${statsHtml}
+      <div class="bio">${c.bio||""}</div>
+      <div class="reasons">
+        ${(c.reasons||[]).map(r=>`<div class="reason"><span class="dot">✓</span><span>${r}</span></div>`).join("")}
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* ============================================================
+   WIRE UP
+   ============================================================ */
+const EXAMPLES = [
+  "Launching a vegan protein powder for women 25–35 into fitness, want micro-influencers with high engagement",
+  "Sustainable fashion brand targeting eco-conscious women in the UK",
+  "New mobile game launch — looking for gaming creators",
+  "Personal finance app for young professionals in the US",
+  "Clean skincare line for women, prefer authentic small creators"
+];
+const exBox=document.getElementById("examples");
+exBox.innerHTML = `<span class="try">Try</span>` +
+  EXAMPLES.map(e=>`<span class="chip">${e.length>52?e.slice(0,52)+"…":e}</span>`).join("");
+[...exBox.querySelectorAll(".chip")].forEach((chip,i)=>{
+  chip.addEventListener("click",()=>{ document.getElementById("goal").value=EXAMPLES[i]; search(); window.scrollTo({top:0,behavior:"smooth"}); });
+});
+
+document.getElementById("go").addEventListener("click", search);
+document.getElementById("goal").addEventListener("keydown", e=>{ if((e.metaKey||e.ctrlKey)&&e.key==="Enter") search(); });
+document.getElementById("handles").addEventListener("keydown", e=>{ if((e.metaKey||e.ctrlKey)&&e.key==="Enter") search(); });
+
+const minF=document.getElementById("minF"), minFv=document.getElementById("minFv");
+minF.addEventListener("input",()=>{ minFv.textContent = minF.value==="0"?"Any":fmt(+minF.value)+"+"; });
+const minE=document.getElementById("minE"), minEv=document.getElementById("minEv");
+minE.addEventListener("input",()=>{ minEv.textContent = minE.value==="0"?"Any":minE.value+"%+"; });
+</script>
+</body>
+</html>
